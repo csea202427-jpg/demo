@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VRV Shop</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: #f2f4f8;
+    }
+    /* Navbar */
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #2874f0;
+      padding: 12px 20px;
+      color: white;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      flex-wrap: wrap;
+    }
+    .logo {
+      font-size: 26px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+    .search-box {
+      flex: 1 1 100%;
+      display: flex;
+      justify-content: center;
+      margin: 10px 0 0 0;
+    }
+    .search-box input {
+      padding: 10px;
+      border: none;
+      border-radius: 20px;
+      width: 280px;
+      outline: none;
+      max-width: 90vw;
+    }
+    .nav-actions {
+      display: flex;
+      gap: 15px;
+    }
+    .nav-actions button {
+      background: #ff9f00;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      color: white;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    .nav-actions button:hover { background: #fb641b; }
+    /* Categories below search */
+    .categories {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      background: #2874f0;
+      padding: 10px 0 15px 0;
+      width: 100%;
+      box-sizing: border-box;
+      order: 3;
+      flex-wrap: wrap;
+    }
+    .categories a {
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 20px;
+      transition: background-color 0.3s ease;
+    }
+    .categories a:hover {
+      background-color: #fb641b;
+    }
+    /* Products grid */
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+      gap: 25px;
+      padding: 20px;
+      max-width: calc(100% - 400px);
+      margin-right: 400px; /* leave space for admin panel */
+      box-sizing: border-box;
+    }
+    .card {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      padding: 15px;
+      text-align: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover { 
+      transform: translateY(-5px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    }
+    .card img {
+      width: 100%;
+      height: 200px;
+      object-fit: contain;
+      margin-bottom: 10px;
+    }
+    .price { font-size: 18px; font-weight: bold; color: #2874f0; }
+    .old-price { text-decoration: line-through; color: gray; margin-left: 10px; }
+    .stock { font-size: 14px; margin-top: 5px; color: #444; }
+    .cart-btn {
+      background: #ff9f00;
+      color: white;
+      border: none;
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 20px;
+      cursor: pointer;
+      width: 100%;
+      transition: 0.3s;
+    }
+    .cart-btn:hover { background: #fb641b; }
+    /* Admin Panel fixed side */
+    .admin-panel {
+      position: fixed;
+      right: 0;
+      top: 0;
+      width: 380px;
+      height: 100vh;
+      background: white;
+      box-shadow: -2px 0 12px rgba(0,0,0,0.15);
+      padding: 25px;
+      overflow-y: auto;
+      display: none;
+      z-index: 100;
+      box-sizing: border-box;
+    }
+    .admin-panel h3 {
+      margin-top: 0;
+      margin-bottom: 15px;
+      font-size: 22px;
+      border-bottom: 2px solid #2874f0;
+      padding-bottom: 8px;
+    }
+    .admin-panel input, .admin-panel select {
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 5px;
+      border:1px solid #ccc;
+      width: 100%;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+    .admin-panel button {
+      background: #2874f0;
+      color: white;
+      border: none;
+      padding: 12px 15px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 15px;
+      width: 100%;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+    .admin-panel button:hover { background: #0d47a1; }
+    /* Cart Slide Panel */
+    .cart-panel {
+      position: fixed;
+      top: 0;
+      right: -400px;
+      width: 350px;
+      height: 100%;
+      background: white;
+      box-shadow: -2px 0 8px rgba(0,0,0,0.3);
+      padding: 20px;
+      transition: right 0.4s ease;
+      z-index: 20;
+      overflow-y: auto;
+    }
+    .cart-panel.active { right: 0; }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      margin: 10px 0;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 8px;
+    }
+    .close-cart {
+      float: right;
+      cursor: pointer;
+      font-size: 18px;
+      color: red;
+    }
+    .checkout-btn {
+      background: #2874f0;
+      color: white;
+      border: none;
+      padding: 12px;
+      width: 100%;
+      border-radius: 25px;
+      margin-top: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .checkout-btn:hover { background: #0d47a1; }
+    /* Responsive tweaks */
+    @media(max-width: 1000px){
+      .products {
+        margin-right: 0;
+        max-width: 100%;
+      }
+      .admin-panel {
+        width: 100%;
+        height: auto;
+        position: relative;
+        box-shadow: none;
+        padding-bottom: 30px;
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <div class="navbar">
+    <div class="logo">VRV</div> <div class="nav-actions">
+      <button onclick="toggleCart()">Cart (<span id="cart-count">0</span>)</button>
+      <button onclick="showAdmin()">Admin</button>
+    </div>
+
+    <div class="search-box">
+      <input type="text" id="search" placeholder="Search products..." onkeyup="searchProducts()">
+    </div>
+    
+    <div class="categories">
+      <a onclick="filterCategory('all')">All</a>
+      <a onclick="filterCategory('men')">Men</a>
+      <a onclick="filterCategory('women')">Women</a>
+      <a onclick="filterCategory('child')">Child</a>
+      <a onclick="filterCategory('accessories')">Accessories</a>
+    </div>
+  </div>
+
+  <!-- Products -->
+  <div class="products" id="product-list"></div>
+
+  <!-- Cart Slide Panel -->
+  <div class="cart-panel" id="cart-panel">
+    <span class="close-cart" onclick="toggleCart()">✖</span>
+    <h3>Your Cart</h3>
+    <div id="cart-items"></div>
+    <h4>Total: ₹<span id="cart-total">0</span></h4>
+    <button class="checkout-btn" onclick="checkout()">Checkout (COD via WhatsApp)</button>
+  </div>
+
+  <!-- Admin Panel (fixed right) -->
+  <div class="admin-panel" id="admin-panel">
+    <h3>Add Product</h3>
+    <input type="text" id="admin-img" placeholder="Image URL">
+    <input type="text" id="admin-name" placeholder="Product Name">
+    <input type="number" id="admin-price" placeholder="Price">
+    <input type="number" id="admin-stock" placeholder="Stock">
+    <select id="admin-cat">
+      <option value="men">Men</option>
+      <option value="women">Women</option>
+      <option value="child">Child</option>
+      <option value="accessories">Accessories</option>
+    </select>
+    <button onclick="addProduct()">Add Product</button>
+  </div>
+
+<script>
+  let cart = [];
+
+  function getDiscount() {
+    return Math.floor(Math.random() * 71) + 10; // 10% to 80%
+  }
+
+  // Load products from localStorage or set default products with fixed discount
+  let storedProducts = localStorage.getItem("products");
+  let products;
+
+  if (storedProducts) {
+    products = JSON.parse(storedProducts);
+  } else {
+    products = [
+      { img: "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcSTDCSzeoretdfMi7wMPlwKZpZDJdvFlEstBJmIQ1UOtqUNOBhRT63Flv2FQbEDSvBkV0JYop4lN6-0HnH-J8x8oLD39eD0UOxGLpgilFql", name: "Men's T-Shirt", price: 499, stock: 10, category: "men", discount: getDiscount() },
+      { img: "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQ0quvRAV1dmTwPlea1qWs8No9DgwAQc0aBt2cDU6bfaxss390YkOHBh5rYNa_ekTgsurN-T4NAIgkjJphiOXoHmzOtkRA5MA", name: "Women's Handbag", price: 1299, stock: 5, category: "women", discount: getDiscount() },
+      { img: "https://images.meesho.com/images/products/429457679/hi0it_512.avif?width=512", name: "Kid's Shoes", price: 899, stock: 8, category: "child", discount: getDiscount() },
+      { img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQylBz5trlA4htmAyEfu6JoSnDf9M6C7_2RlQ&s", name: "Smart Watch", price: 1999, stock: 15, category: "accessories", discount: getDiscount() },
+      { img: "https://image.made-in-china.com/2f0j00rOqoksSnpZcH/Brand-New-4G-Smart-Phone-Original-3GB-64GB-6-5inch-Smartphone-Mobile-Phone-Android-9-Fast-Charge-cellular-Mobile-Phone-Low-Price.webp", name: "Smart phone", price: 11999, stock: 13, category: "accessories", discount: getDiscount() },
+      { img: "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRvBWu-hSn_sljKKbl2-ZLH8IkG_4SWeXxrCF69LV9ZzQh4IAbblhxvk0VZ17ocpyPBqnva7pG9R5nKxthO5CjIT0jD82wdlylybiBPlUA", name: "Shorts", price: 199, stock: 10, category: "men", discount: getDiscount() },
+    ];
+    localStorage.setItem("products", JSON.stringify(products));
+  }
+
+  // Render products with fixed discount
+  function renderProducts(list) {
+    let container = document.getElementById("product-list");
+    container.innerHTML = "";
+    list.forEach((p, index) => {
+      let newPrice = Math.round(p.price * (1 - p.discount / 100));
+      container.innerHTML += `
+        <div class="card">
+          <img src="${p.img}" alt="${p.name}">
+          <h3>${p.name}</h3>
+          <p class="price">₹${newPrice} <span class="old-price">₹${p.price}</span> (${p.discount}% off)</p>
+          <p class="stock">${p.stock > 0 ? p.stock + " left" : "Out of stock"}</p>
+          <button class="cart-btn" onclick="addToCart(${index},${newPrice})" ${p.stock <= 0 ? 'disabled style="background:gray;cursor:not-allowed;"' : ''}>Add to Cart</button>
+        </div>
+      `;
+    });
+  }
+
+  function searchProducts() {
+    let query = document.getElementById("search").value.toLowerCase();
+    let filtered = products.filter(p => p.name.toLowerCase().includes(query));
+    renderProducts(filtered);
+  }
+
+  function filterCategory(cat) {
+    if (cat === "all") renderProducts(products);
+    else renderProducts(products.filter(p => p.category === cat));
+  }
+
+  // Admin Panel show with login
+  function showAdmin() {
+    let pass = prompt("Enter Admin Username:");
+    let key = prompt("Enter Password:");
+    if (pass === "WAR" && key === "TRM") {
+      document.getElementById("admin-panel").style.display = "block";
+      alert("Welcome Admin");
+    } else {
+      alert("Incorrect credentials!");
+    }
+  }
+
+  function addProduct() {
+    let img = document.getElementById("admin-img").value.trim();
+    let name = document.getElementById("admin-name").value.trim();
+    let price = parseInt(document.getElementById("admin-price").value);
+    let stock = parseInt(document.getElementById("admin-stock").value);
+    let cat = document.getElementById("admin-cat").value;
+
+    if (!img || !name || isNaN(price) || isNaN(stock)) {
+      alert("Please fill all product fields correctly.");
+      return;
+    }
+
+    products.push({ img, name, price, stock, category: cat, discount: getDiscount() });
+    localStorage.setItem("products", JSON.stringify(products));
+    renderProducts(products);
+
+    document.getElementById("admin-img").value = "";
+    document.getElementById("admin-name").value = "";
+    document.getElementById("admin-price").value = "";
+    document.getElementById("admin-stock").value = "";
+    alert("Product added successfully!");
+  }
+
+  // Cart functions
+  function addToCart(index, discountedPrice) {
+    let prod = products[index];
+    if (prod.stock <= 0) {
+      alert("Sorry, product is out of stock");
+      return;
+    }
+
+    let cartItem = cart.find(i => i.name === prod.name);
+    if (cartItem) {
+      if (cartItem.quantity < prod.stock) {
+        cartItem.quantity++;
+      } else {
+        alert("Reached maximum stock available!");
+        return;
+      }
+    } else {
+      cart.push({ name: prod.name, price: discountedPrice, quantity: 1 });
+    }
+    updateCartUI();
+  }
+
+  function updateCartUI() {
+    let cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+    document.getElementById("cart-count").textContent = cartCount;
+
+    let cartItemsDiv = document.getElementById("cart-items");
+    cartItemsDiv.innerHTML = "";
+    cart.forEach(item => {
+      cartItemsDiv.innerHTML += `
+        <div class="cart-item">
+          <div>${item.quantity} x ${item.name}</div>
+          <div>₹${item.price * item.quantity}</div>
+        </div>
+      `;
+    });
+
+    let total = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
+    document.getElementById("cart-total").textContent = total;
+  }
+
+  function toggleCart() {
+    const panel = document.getElementById("cart-panel");
+    panel.classList.toggle("active");
+  }
+
+  function checkout() {
+    if (cart.length === 0) {
+      alert("Your cart is empty!");
+      return;
+    }
+
+    let message = "Hello, I want to order the following products:%0A";
+    let totalItems = 0;
+    let totalPrice = 0;
+
+    cart.forEach(item => {
+      message += `${item.quantity} x ${item.name} (₹${item.price} each)%0A`;
+      totalItems += item.quantity;
+      totalPrice += item.price * item.quantity;
+    });
+
+    message += `Total items: ${totalItems}%0ATotal price: ₹${totalPrice}%0AThank you!`;
+    let whatsappURL = `https://wa.me/919032302088?text=${message}`;
+
+    window.open(whatsappURL, "_blank");
+    cart = [];
+    updateCartUI();
+    toggleCart();
+  }
+
+  renderProducts(products);
+
+</script>
+</body>
+</html>
